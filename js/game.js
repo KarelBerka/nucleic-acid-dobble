@@ -216,6 +216,8 @@ class NADobbleGame {
     
     // Determine active symbols according to version mode (Mini q=2 vs Full q=4)
     const isMini = window.currentVersionMode === "mini";
+    this.currentLevel = isMini ? "mini" : "full";
+    window.GameAnalytics && window.GameAnalytics.start(this.currentLevel);
     const activeQ = isMini ? 2 : 4;
     const activeSymbols = isMini ? NUCLEIC_ACIDS.slice(0, 7) : NUCLEIC_ACIDS;
     
@@ -503,8 +505,10 @@ class NADobbleGame {
    * Concludes the game, updates highscores.
    */
   endGame() {
+    const wasPlaying = this.gameState === "playing";
     this.gameState = "gameover";
     if (this.gameInterval) clearInterval(this.gameInterval);
+    if (wasPlaying && window.GameAnalytics) window.GameAnalytics.complete(this.currentLevel || (window.currentVersionMode === "mini" ? "mini" : "full"));
     
     this.playSound("gameover");
     
